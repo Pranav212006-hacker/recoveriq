@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b3d36">
+<title>RecoverIQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, trustworthy, precise; a lender's operations console
+   IDEA: one case file that every role opens, stamped at each step like a ledger
+   PICTURE: the ranked worklist with risk scores and reasons, live
+   COLOUR and TYPE: deep teal ink, white, one amber accent for risk; Manrope
+   LAYOUT: top bar with role, tabs per role; app-like on phones */
+:root{color-scheme:light;--bg:#f2f5f4;--ink:#0f1f1c;--mut:#51625e;--line:#dbe4e1;--brand:#0b3d36;--brand2:#12665a;--acc:#d97706;--red:#c2410c;--ok:#15803d;--sky:#e6f2ef;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:30;background:var(--brand);color:#fff}
+.tin{max-width:1240px;margin:0 auto;padding:0 18px;min-height:62px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px}
+.brand small{display:block;font-weight:500;font-size:11px;opacity:.75}
+.sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;min-height:36px;cursor:pointer}
+.chip select{background:transparent;color:#fff;border:0;font-weight:600}
+.chip select option{color:#000}
+.chip.off{background:#c2410c}
+.tabs{max-width:1240px;margin:0 auto;padding:0 18px 8px;display:flex;gap:4px;overflow-x:auto}
+.tabs button{background:none;border:0;color:#cfe5df;font-weight:700;padding:8px 12px;border-radius:10px;white-space:nowrap;cursor:pointer;min-height:40px}
+.tabs button.on{background:#fff;color:var(--brand)}
+main{max-width:1240px;margin:0 auto;padding:20px 18px 80px}
+h1{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:20px;margin:0 0 4px}
+h3{font-size:15px;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:14px}
+@media(min-width:900px){.g2{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.geq{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:899px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi b{font-size:21px}}
+.kpi small{display:block;color:var(--mut);font-size:12px;font-weight:600}
+.kpi b{font-size:26px;letter-spacing:-.02em;white-space:nowrap}
+.kpi span{font-size:12px;color:var(--mut)}
+.btn{border:0;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;padding:0 16px;min-height:44px;cursor:pointer}
+.btn:hover{background:var(--brand2)}
+.btn.alt{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.warn{background:var(--acc)}
+.btn.red{background:var(--red)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn:disabled{background:#a3b3af;border-color:#a3b3af;color:#fff;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.in{width:100%;min-height:44px;border:1px solid #c9d6d2;border-radius:10px;padding:8px 10px;background:#fff;font-size:15px}
+textarea.in{min-height:80px}
+label.f{display:block;font-size:12px;font-weight:700;color:var(--mut);margin:0 0 4px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--sky);color:var(--brand);white-space:nowrap}
+.tag.h{background:#fde5d7;color:var(--red)}.tag.m{background:#fef0d6;color:#92400e}.tag.l{background:#dcf2e3;color:var(--ok)}.tag.g{background:#eef1f0;color:#425651}
+.score{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:17px;flex:none;color:#fff}
+.note{font-size:12px;color:var(--mut)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #e6ecea;font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv b{text-align:right}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #e6ecea;vertical-align:top}
+th{font-size:12px;color:var(--mut)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+.bar{height:10px;background:#e6ecea;border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand2)}
+.bars .r{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.case{display:flex;gap:12px;align-items:flex-start;cursor:pointer;text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;color:inherit}
+.case:hover{border-color:var(--brand2)}
+.feed div{padding:7px 0;border-bottom:1px solid #eef2f1;font-size:13px}
+.toast{position:fixed;right:16px;top:74px;z-index:60;background:#0f1f1c;color:#fff;border-radius:14px;padding:12px 14px;max-width:min(420px,calc(100% - 32px));box-shadow:0 10px 30px rgba(0,0,0,.3);transform:translateY(-20px);opacity:0;transition:.3s;pointer-events:none;font-size:14px}
+.toast.show{opacity:1;transform:none}
+.login{display:grid;gap:18px}
+@media(min-width:900px){.login{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch}}
+.hero{background:var(--brand);color:#fff;border-radius:22px;padding:clamp(18px,3vw,34px)}
+.hero h1{color:#fff;font-size:clamp(30px,4vw,46px)}
+.hero p{color:#cfe5df;font-size:16px}
+.who{display:grid;gap:10px}
+.who button{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;text-align:left;color:inherit}
+.who button:hover{border-color:var(--brand2)}
+.ok{color:var(--ok)}.bad{color:var(--red)}
+.ledger{border-left:3px solid var(--line);padding-left:12px;margin-left:4px}
+.ledger div{position:relative;padding:4px 0 8px;font-size:13px}
+.ledger div::before{content:"";position:absolute;left:-18px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--brand2)}
+.seg{display:flex;background:#e6ecea;border-radius:10px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;border-radius:8px;padding:6px 10px;font-weight:700;color:var(--mut);cursor:pointer;min-height:36px}
+.seg button.on{background:#fff;color:var(--brand)}
+.mic{width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-weight:800;cursor:pointer;flex:none}
+.mic.rec{background:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(194,65,12,.2)}}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(10,20,18,.45);display:none;align-items:center;justify-content:center;padding:16px}
+.sheet.show{display:flex}
+.sheet .box{background:#fff;border-radius:18px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:18px}
+</style>
+<header class="top" id="top"></header>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+<div class="sheet" id="sheet"><div class="box" id="sbox"></div></div>
+<footer style="max-width:1240px;margin:0 auto;padding:0 18px 40px" class="note">RecoverIQ prototype · Team DuoLogic · Quasar 5.0, PS01 FinTech. All borrower data is synthetic. Shared case records sync live between browser tabs on the same device; production uses a server database.</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rs=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+const CITIES=[{c:'Thane',s:'Maharashtra',pins:['400601','400604','400607'],ll:[19.2183,72.9781]},{c:'Navi Mumbai',s:'Maharashtra',pins:['400703','400706'],ll:[19.033,73.0297]},{c:'Pune',s:'Maharashtra',pins:['411001','411014'],ll:[18.5204,73.8567]},{c:'Nagpur',s:'Maharashtra',pins:['440001','440010'],ll:[21.1458,79.0882]},{c:'Ahmedabad',s:'Gujarat',pins:['380001','380015'],ll:[23.0225,72.5714]},{c:'Surat',s:'Gujarat',pins:['395003','395007'],ll:[21.1702,72.8311]},{c:'Bengaluru',s:'Karnataka',pins:['560034','560076'],ll:[12.9716,77.5946]},{c:'Mysuru',s:'Karnataka',pins:['570001'],ll:[12.2958,76.6394]},{c:'Lucknow',s:'Uttar Pradesh',pins:['226010','226016'],ll:[26.8467,80.9462]},{c:'Kanpur',s:'Uttar Pradesh',pins:['208001'],ll:[26.4499,80.3319]}];
+const AGENTS=[{id:'A1',n:'Ravi Patil',cities:['Thane','Navi Mumbai'],lvl:'Senior'},{id:'A2',n:'Sneha Kulkarni',cities:['Pune'],lvl:'Senior'},{id:'A3',n:'Pooja Wankhede',cities:['Nagpur','Thane'],lvl:'Associate'},{id:'A4',n:'Harsh Desai',cities:['Ahmedabad','Surat'],lvl:'Senior'},{id:'A5',n:'Kavya Reddy',cities:['Bengaluru','Mysuru'],lvl:'Associate'},{id:'A6',n:'Aman Verma',cities:['Lucknow','Kanpur'],lvl:'Associate'}];
+const USERS=[{id:'A1',n:'Ravi Patil',role:'Agent',d:'Field agent · Thane & Navi Mumbai'},{id:'A2',n:'Sneha Kulkarni',role:'Agent',d:'Field agent · Pune'},{id:'M2',n:'Meera Iyer',role:'L2 Manager',d:'Branch manager · Maharashtra'},{id:'M1',n:'Rohit Malhotra',role:'L1 Manager',d:'Regional head · All India'},{id:'E1',n:'Anita Rao',role:'Executive',d:'Head of Collections · aggregated view'}];
+const FN=['Rahul','Priya','Amit','Sunita','Vikas','Neha','Sanjay','Anjali','Rajesh','Pooja','Manoj','Kiran','Deepak','Swati','Arjun','Meena','Nitin','Ritu','Suresh','Farhan','Lakshmi','Gaurav','Shreya','Mahesh','Bhavna','Ashok','Divya','Irfan','Komal','Yash'];
+const LN=['Sharma','Patil','Joshi','Desai','Shaikh','Reddy','Verma','Gupta','Nair','Kulkarni','Mehta','Yadav','Pawar','Iyer','Khan','Chavan','Singh','Rao','Jadhav','Bhatt'];
+const PROD=[['Personal loan',4200,180000],['Two-wheeler loan',2900,72000],['Consumer durable',1800,30000],['MSME business loan',9500,420000],['Credit card',3500,95000]];
+const POS=['will pay','pay next week','salary','tomorrow','sure','agree','arrange','paid','haan','denge','bharenge','देंगे','भरेंगे','दूंगा','भरेन','देईन','भरतो','ભરીશ','આપીશ','पगार','सैलरी'];
+const NEG=['no money','lost job','job lost','cannot','can\'t','won\'t','refuse','hospital','sick','fraud','harass','not paying','नहीं','पैसे नहीं','नौकरी','नाही','पैसे नाहीत','नोकरी','નથી','પૈસા નથી','dispute','angry'];
+const sentOf=t=>{t=(t||'').toLowerCase();let s=0;POS.forEach(w=>{if(t.includes(w))s++});NEG.forEach(w=>{if(t.includes(w))s--});return s>0?1:s<0?-1:0};
+
+function seed(){
+ const r=rng(20261206),pick=a=>a[Math.floor(r()*a.length)],cases=[];
+ for(let i=0;i<48;i++){
+  const C=pick(CITIES),P=pick(PROD),dpd=[8,15,22,35,44,58,67,79,95,120,150,175][Math.floor(r()*12)];
+  const missed=Math.max(1,Math.ceil(dpd/30)),emi=Math.round(P[1]*(0.7+r()*0.6)/10)*10;
+  const c={id:'CASE-'+String(1001+i),loan:'LN'+String(20000000+Math.floor(r()*79999999)),name:pick(FN)+' '+pick(LN),phone:'9'+String(Math.floor(r()*1e9)).padStart(9,'0'),
+   city:C.c,state:C.s,pin:pick(C.pins),product:P[0],emi,missed,dpd,due:emi*missed,outstanding:Math.round(P[2]*(0.4+r()*0.7)/100)*100,
+   broken:r()<0.25?1+(r()<0.3?1:0):0,reach:r()>0.3,opened:r()<0.3,notes:[],history:[],ptp:null,status:'Open',agent:null,channel:null,dispute:false,nudges:[],payments:[]};
+  c.history.push({t:Date.now()-dpd*864e5,a:'System',x:'Case created from loan book (EMI overdue)'});
+  if(r()<0.45){const neg=r()<0.45;const txt=neg?pick(['Customer said lost job last month, no money right now','Bolte hai paise nahi hai, hospital kharcha chal raha hai','ग्राहक बोले पैसे नहीं हैं, नौकरी चली गई','पैसे नाहीत, पुढच्या महिन्यात बघू','પૈસા નથી, આવતા મહિને']):pick(['Customer agreed, will pay next week after salary','Salary aane ke baad pay karenge, sure','अगले हफ्ते पूरा भरेंगे','पगार झाल्यावर भरेन','આવતા અઠવાડિયે ભરીશ']);
+   c.notes.push({t:Date.now()-Math.floor(r()*9)*864e5,by:'Field agent',lang:'auto',txt,sent:sentOf(txt)})}
+  if(r()<0.22){c.ptp={date:addDays(Math.floor(r()*10)-6),amount:c.emi,status:'Open'}}
+  cases.push(c)}
+ // a few already recovered this month (confirmed by gateway)
+ [3,11,19,27,36,42].forEach((k,j)=>{const c=cases[k];c.status='Paid';c.payments.push({id:'PAY'+(7000+j),amt:c.due,mode:j%2?'UPI link':'UPI (field)',state:'Confirmed',t:Date.now()-(j+1)*864e5*2,ref:'pg_'+(83000+j)});c.history.push({t:Date.now()-(j+1)*864e5*2,a:'Payment gateway',x:'Payment confirmed '+rs(c.due)})});
+ return{v:1,cases,audit:[],cfg:{threshold:55,defaultEmis:3,quietStart:8,quietEnd:19,capDay:1,capWeek:3,costVisit:180,costCall:6,costNudge:0.4},W:{dpd90:35,dpd60:25,dpd30:15,dpd0:5,missed:5,big:10,mid:5,broken:10,unreach:10,opened:10,sent:5,ver:1},
+  learn:[],counters:{visits:41,calls:233,nudges:618},outbox:[]};
+}
+let D=store.get('riq_v1',null);if(!D||D.v!==1)D=seed();
+const S={user:store.get('riq_user',null),view:null,cid:null,offline:false,clock:'real',lang:'hi-IN',filter:'all',sel:null};
+function save(){store.set('riq_v1',D)}
+window.addEventListener('storage',e=>{if(e.key==='riq_v1'){D=store.get('riq_v1',D);render()}});
+
+// ---------- scoring / rules ----------
+function score(c){const W=D.W;let s=0;const R=[];
+ if(c.dpd>90){s+=W.dpd90;R.push(['90+ days past due',W.dpd90])}else if(c.dpd>60){s+=W.dpd60;R.push(['61–90 days past due',W.dpd60])}else if(c.dpd>30){s+=W.dpd30;R.push(['31–60 days past due',W.dpd30])}else{s+=W.dpd0;R.push(['Under 30 days past due',W.dpd0])}
+ const m=Math.min(4,c.missed)*W.missed;s+=m;R.push([c.missed+' EMI'+(c.missed>1?'s':'')+' missed',m]);
+ if(c.outstanding>200000){s+=W.big;R.push(['Outstanding above ₹2 lakh',W.big])}else if(c.outstanding>50000){s+=W.mid;R.push(['Outstanding above ₹50,000',W.mid])}
+ if(c.broken){const b=Math.min(2,c.broken)*W.broken;s+=b;R.push([c.broken+' broken promise'+(c.broken>1?'s':''),b])}
+ if(!c.reach){s+=W.unreach;R.push(['Not reachable on last attempt',W.unreach])}
+ if(c.opened){s-=W.opened;R.push(['Opened payment link',-W.opened])}
+ const last=c.notes[0];if(last&&last.sent<0){s+=W.sent;R.push(['Negative sentiment in last note',W.sent])}else if(last&&last.sent>0){s-=W.sent;R.push(['Positive sentiment in last note',-W.sent])}
+ s=Math.max(0,Math.min(100,Math.round(s)));return{s,R}}
+const band=s=>s>=70?['High','h']:s>=45?['Medium','m']:['Low','l'];
+const scol=s=>s>=70?'#c2410c':s>=45?'#d97706':'#15803d';
+const isDefault=c=>c.missed>=D.cfg.defaultEmis;
+const channel=c=>score(c).s>=D.cfg.threshold?'Field':'Digital';
+const active=c=>!['Paid'].includes(c.status);
+function nowH(){if(S.clock==='real'){const d=new Date();return d.getHours()+d.getMinutes()/60}return +S.clock}
+const contactOK=()=>{const h=nowH();return h>=D.cfg.quietStart&&h<D.cfg.quietEnd};
+function maskPhone(p){const r=S.user&&S.user.role;if(r==='Executive')return '••••••••••';return p.slice(0,2)+'••••••'+p.slice(-2)}
+const maskLoan=l=>l.slice(0,4)+'••••'+l.slice(-2);
+const nameFor=c=>S.user&&S.user.role==='Executive'?c.name.split(' ').map(w=>w[0]+'.').join(' '):c.name;
+const ptpState=c=>!c.ptp?null:c.ptp.status!=='Open'?c.ptp.status:(c.ptp.date<ymd(new Date())?'Broken':'Open');
+
+function log(act,c,detail){const u=S.user||{n:'System',role:'System'};D.audit.unshift({t:Date.now(),by:u.n,role:u.role,act,cid:c?c.id:'',d:detail||''});if(c)c.history.unshift({t:Date.now(),a:u.n+' ('+u.role+')',x:act+(detail?': '+detail:'')});if(D.audit.length>600)D.audit.length=600}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),3200)}
+function scope(){const u=S.user;if(!u)return[];if(u.role==='Agent')return D.cases.filter(c=>c.agent===u.id);if(u.role==='L2 Manager')return D.cases.filter(c=>c.state==='Maharashtra');return D.cases}
+
+// auto-flag broken promises (runs on render)
+function sweep(){let ch=0;D.cases.forEach(c=>{if(c.ptp&&c.ptp.status==='Open'&&c.ptp.date<ymd(new Date())&&c.status!=='Paid'){ch=1;c.ptp.status='Broken';c.broken++;c.status='Escalated';c.history.unshift({t:Date.now(),a:'System',x:'Promise broken (due '+c.ptp.date+'): escalated to manager, next action field visit'});D.audit.unshift({t:Date.now(),by:'System',role:'Rules engine',act:'Broken promise auto-flagged',cid:c.id,d:'Escalated to L2 manager'})}});if(ch)save()}
+
+function allocate(silent){let n=0;const load=a=>D.cases.filter(c=>c.agent===a.id&&active(c)).length;
+ const perf=a=>{const mine=D.cases.filter(c=>c.agent===a.id);return mine.length?mine.filter(c=>c.status==='Paid').length/mine.length:0.3};
+ D.cases.filter(c=>active(c)&&!c.agent&&channel(c)==='Field').sort((a,b)=>score(b).s-score(a).s).forEach(c=>{
+  let pool=AGENTS.filter(a=>a.cities.includes(c.city));if(!pool.length)return;
+  if(c.dpd>90){const sr=pool.filter(a=>a.lvl==='Senior');if(sr.length)pool=sr}
+  pool.sort((a,b)=>(load(a)-perf(a)*3)-(load(b)-perf(b)*3));const a=pool[0];c.agent=a.id;c.channel='Field';n++;
+  if(!silent)log('Allocated',c,'to '+a.n+' (pin '+c.pin+', DPD '+c.dpd+', load '+load(a)+')')});
+ D.cases.filter(c=>active(c)&&channel(c)==='Digital'&&!c.agent).forEach(c=>{c.channel='Digital'});return n}
+if(!D.cases.some(c=>c.agent)){allocate(true);save()}
+
+// ---------- views ----------
+const TABS={'Agent':[['work','My worklist'],['board','Leaderboard']],'L2 Manager':[['dash','Dashboard'],['queue','Case queue'],['alloc','Allocation'],['ptp','Promises & escalations'],['digital','Digital self-cure'],['intake','Case intake'],['audit','Audit log']],
+ 'L1 Manager':[['dash','Dashboard'],['sent','Sentiment'],['queue','Case queue'],['alloc','Allocation'],['learn','Learning loop'],['rules','Rules & settings'],['audit','Audit log']],
+ 'Executive':[['dash','Dashboard'],['sent','Sentiment'],['board','Agent leaderboard']]};
+function header(){const u=S.user;
+ $('top').innerHTML=`<div class="tin"><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#fff"/><path d="M9 23V11h7a4 4 0 0 1 0 8H9m7 0l5 4" fill="none" stroke="#0b3d36" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="11" r="2.6" fill="#d97706"/></svg><span>RecoverIQ<small>One case. One trail. Full visibility.</small></span></div><span class="sp"></span>
+ ${u?`<label class="chip" title="Demo clock for contact-hour rules">Clock <select id="clock"><option value="real"${S.clock==='real'?' selected':''}>Live</option><option value="10.5"${S.clock==='10.5'?' selected':''}>10:30</option><option value="20.5"${S.clock==='20.5'?' selected':''}>20:30</option></select></label>
+ ${u.role==='Agent'?`<button class="chip${S.offline?' off':''}" data-a="offline">${S.offline?'Offline · '+D.outbox.length+' queued':'Online'}</button>`:''}
+ <button class="chip" data-a="logout">${esc(u.n)} · ${u.role}</button>`:''}</div>
+ ${u?`<nav class="tabs">${TABS[u.role].map(t=>`<button data-a="tab" data-v="${t[0]}" class="${S.view===t[0]||(S.view==='case'&&t[0]==='work')?'on':''}">${t[1]}</button>`).join('')}</nav>`:''}`}
+
+const V={};
+V.login=()=>`<div class="login"><div class="hero"><span class="tag" style="background:#d97706;color:#fff">Quasar 5.0 · PS01 FinTech · Team DuoLogic</span><h1 style="margin-top:12px">Every overdue loan, one case, one trail</h1><p>RecoverIQ ranks overdue accounts by explainable risk, sends high-risk cases to field agents and low-risk cases to digital self-cure, and gives managers one live, auditable view.</p>
+<div class="grid g3" style="margin-top:18px">${[['Risk score','with reasons'],['Paid only','after gateway confirms'],['Every action','logged']].map(x=>`<div style="background:rgba(255,255,255,.1);border-radius:14px;padding:12px"><b style="font-size:18px">${x[0]}</b><br><span style="color:#cfe5df;font-size:13px">${x[1]}</span></div>`).join('')}</div></div>
+<div class="card" style="margin:0"><h2>Sign in as</h2><p class="sub">Prototype sign-in: pick a role to see what it can access. Production uses SSO with MFA.</p><div class="who">${USERS.map(u=>`<button data-a="login" data-v="${u.id}"><span><b>${u.n}</b><br><span class="note">${u.d}</span></span><span class="tag">${u.role}</span></button>`).join('')}</div>
+<p class="note" style="margin-top:12px">Tip: open this page in two tabs, sign in as an agent in one and a manager in the other. The same case record updates live in both.</p></div></div>`;
+
+function caseRow(c){const sc=score(c),b=band(sc.s),p=ptpState(c);
+ return `<button class="case" data-a="open" data-v="${c.id}"><div class="score" style="background:${scol(sc.s)}">${sc.s}</div><div style="flex:1"><div class="row" style="justify-content:space-between"><b>${esc(nameFor(c))}</b><span class="note">${c.id}</span></div>
+ <div class="note">${esc(c.product)} · ${esc(c.city)} ${c.pin} · DPD ${c.dpd}</div><div class="row" style="margin-top:6px;gap:6px"><span class="tag ${b[1]}">${b[0]} risk</span><span class="tag ${channel(c)==='Field'?'':'g'}">${c.status==='Paid'?'Paid':channel(c)}</span>${isDefault(c)?'<span class="tag h">Default</span>':''}${p?`<span class="tag ${p==='Broken'?'h':p==='Kept'?'l':'m'}">Promise ${p.toLowerCase()}</span>`:''}${c.status==='Escalated'?'<span class="tag h">Escalated</span>':''}${c.dispute?'<span class="tag m">Dispute</span>':''}</div>
+ <div class="note" style="margin-top:4px">${sc.R.filter(r=>r[1]>0).slice(0,2).map(r=>r[0]).join(' · ')}</div></div><div style="text-align:right"><b>${rs(c.due)}</b><div class="note">due</div></div></button>`}
+
+V.work=()=>{const mine=scope().filter(active).sort((a,b)=>score(b).s-score(a).s),done=scope().filter(c=>c.status==='Paid');
+ return `<h1>Good ${new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening'}, ${esc(S.user.n.split(' ')[0])}</h1><p class="sub">${mine.length} cases to work today, ranked by risk. ${contactOK()?'<span class="ok">Contact window open (8 am–7 pm).</span>':'<span class="bad">Outside contact hours: calls and visits are locked.</span>'}</p>
+ <div class="grid g4" style="margin-bottom:14px">${[['Open cases',mine.length],['Due today',rs(mine.reduce((s,c)=>s+c.due,0))],['Promises due',mine.filter(c=>c.ptp&&c.ptp.status==='Open').length],['Recovered',done.length+(done.length===1?' case':' cases')]].map(k=>`<div class="card kpi" style="margin:0"><small>${k[0]}</small><b>${k[1]}</b></div>`).join('')}</div>
+ ${mine.map(caseRow).join('')||'<div class="card">No open cases. Great work.</div>'}`};
+
+V.case=()=>{const c=D.cases.find(x=>x.id===S.cid);if(!c)return '<div class="card">Case not found.</div>';const sc=score(c),b=band(sc.s),u=S.user,isAgent=u.role==='Agent',p=ptpState(c),pend=c.payments.find(x=>x.state==='Pending');
+ const canAct=c.status!=='Paid'&&(isAgent||u.role==='L2 Manager');
+ return `<button class="btn alt sm" data-a="tab" data-v="${isAgent?'work':'queue'}">← Back</button>
+ <div class="row" style="margin:12px 0 4px;justify-content:space-between"><div><h1>${esc(nameFor(c))}</h1><p class="sub" style="margin:0">${c.id} · Loan ${maskLoan(c.loan)} · ${esc(c.product)} · ${esc(c.city)}, ${esc(c.state)} ${c.pin}</p></div><div class="row"><span class="tag ${b[1]}">${b[0]} risk</span><span class="tag">${c.status}</span>${isDefault(c)?'<span class="tag h">Default</span>':''}</div></div>
+ <div class="grid g2" style="margin-top:12px"><div>
+ <div class="card"><div class="row" style="gap:14px"><div class="score" style="background:${scol(sc.s)};width:64px;height:64px;font-size:24px">${sc.s}</div><div style="flex:1"><h3 style="margin:0">Why this score</h3><span class="note">Rule-based, explainable · model v${D.W.ver} · routes to <b>${channel(c)}</b> (threshold ${D.cfg.threshold})</span></div></div>
+ <table style="margin-top:8px">${sc.R.map(r=>`<tr><td>${esc(r[0])}</td><td class="n ${r[1]>0?'bad':'ok'}">${r[1]>0?'+':''}${r[1]}</td></tr>`).join('')}</table></div>
+ ${canAct?`<div class="card"><h3>Actions</h3>${contactOK()?'':`<p class="bad" style="margin:0 0 8px">Contact hours are 8 am–7 pm (RBI fair-practice rule). Calls and visits are locked now.</p>`}
+ <div class="grid g3"><button class="btn" data-a="call" ${contactOK()?'':'disabled'}>Log call</button><button class="btn" data-a="visit" ${contactOK()?'':'disabled'}>GPS check-in visit</button><button class="btn alt" data-a="note">Borrower note</button><button class="btn alt" data-a="ptp">Promise to pay</button><button class="btn warn" data-a="collect">Collect payment</button><button class="btn alt" data-a="dispute">${c.dispute?'Dispute raised':'Raise dispute'}</button></div></div>`:''}
+ ${pend?`<div class="card" style="border-color:#d97706"><h3>Payment ${pend.id}: waiting for gateway</h3><p class="note">The case stays open until the payment gateway confirms. Duplicate confirmations are ignored (idempotency key ${pend.ref}).</p>
+ <div class="row"><button class="btn sm" data-a="gw" data-v="ok">Simulate gateway: success</button><button class="btn sm alt" data-a="gw" data-v="dup">Send duplicate callback</button><button class="btn sm red" data-a="gw" data-v="fail">Simulate failure</button></div></div>`:''}
+ <div class="card"><h3>Case trail</h3><div class="ledger">${c.history.slice(0,14).map(h=>`<div><b>${new Date(h.t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</b> · ${esc(h.a)}<br>${esc(h.x)}</div>`).join('')}</div></div>
+ </div><div>
+ <div class="card"><h3>Account</h3><div class="kv"><span>Phone</span><b>${maskPhone(c.phone)}</b></div><div class="kv"><span>EMI</span><b>${rs(c.emi)}</b></div><div class="kv"><span>EMIs missed</span><b>${c.missed}</b></div><div class="kv"><span>Days past due</span><b>${c.dpd}</b></div><div class="kv"><span>Amount due now</span><b>${rs(c.due)}</b></div><div class="kv"><span>Total outstanding</span><b>${rs(c.outstanding)}</b></div><div class="kv"><span>Assigned to</span><b>${c.agent?esc((AGENTS.find(a=>a.id===c.agent)||{}).n):'Digital track'}</b></div>
+ ${p?`<div class="kv"><span>Promise</span><b class="${p==='Broken'?'bad':''}">${rs(c.ptp.amount)} by ${c.ptp.date} · ${p}</b></div>`:''}</div>
+ <div class="card"><h3>Borrower notes</h3>${c.notes.length?c.notes.map(n=>`<div style="padding:8px 0;border-bottom:1px solid #eef2f1"><div class="row" style="justify-content:space-between"><span class="note">${new Date(n.t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})} · ${esc(n.by)}</span><span class="tag ${n.sent>0?'l':n.sent<0?'h':'g'}">${n.sent>0?'Positive':n.sent<0?'Negative':'Neutral'}</span></div>“${esc(n.txt)}”</div>`).join(''):'<p class="note">No notes yet.</p>'}</div>
+ <div class="card"><h3>Payments</h3>${c.payments.length?c.payments.map(x=>`<div class="kv"><span>${x.id} · ${esc(x.mode)}</span><b class="${x.state==='Confirmed'?'ok':x.state==='Failed'?'bad':''}">${rs(x.amt)} · ${x.state}</b></div>`).join(''):'<p class="note">No payments yet.</p>'}</div>
+ </div></div>`};
+
+V.queue=()=>{let list=scope();const f=S.filter;
+ if(f==='field')list=list.filter(c=>active(c)&&channel(c)==='Field');else if(f==='digital')list=list.filter(c=>active(c)&&channel(c)==='Digital');else if(f==='default')list=list.filter(c=>active(c)&&isDefault(c));else if(f==='paid')list=list.filter(c=>c.status==='Paid');else list=list.filter(active);
+ list.sort((a,b)=>score(b).s-score(a).s);
+ return `<h1>Case queue</h1><p class="sub">One case per loan account, ranked by risk score. ${S.user.role==='L2 Manager'?'Showing Maharashtra branch only.':'Showing all regions.'}</p>
+ <div class="seg" style="margin-bottom:12px">${[['all','All open'],['field','Field'],['digital','Digital'],['default','Default'],['paid','Paid']].map(x=>`<button data-a="filter" data-v="${x[0]}" class="${f===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
+ <div class="grid geq">${list.map(caseRow).join('')||'<div class="card">No cases.</div>'}</div>`};
+
+V.alloc=()=>{const sc=scope(),ags=AGENTS.filter(a=>sc.some(c=>a.cities.includes(c.city)));const load=a=>D.cases.filter(c=>c.agent===a.id&&active(c)).length,max=Math.max(1,...ags.map(load));
+ const field=sc.filter(c=>active(c)&&channel(c)==='Field').sort((a,b)=>score(b).s-score(a).s);
+ return `<h1>Allocation</h1><p class="sub">High-risk cases go to agents by pin code, DPD bucket (90+ to senior agents), workload and recovery rate.</p>
+ <div class="grid g2"><div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Field cases</h3><button class="btn sm" data-a="autoalloc">Auto-allocate new cases</button></div><div class="scroll"><table style="margin-top:8px"><tr><th>Case</th><th>Pin · DPD</th><th class="n">Score</th><th>Agent</th></tr>
+ ${field.map(c=>`<tr><td>${c.id}<br><span class="note">${esc(nameFor(c))}</span></td><td>${c.pin}<br><span class="note">DPD ${c.dpd}</span></td><td class="n"><b style="color:${scol(score(c).s)}">${score(c).s}</b></td><td><select class="in" style="min-height:36px" data-re="${c.id}"><option value="">Unassigned</option>${AGENTS.filter(a=>a.cities.includes(c.city)).map(a=>`<option value="${a.id}"${c.agent===a.id?' selected':''}>${esc(a.n)}</option>`).join('')}</select></td></tr>`).join('')}</table></div></div>
+ <div class="card"><h3>Workload balance</h3><div class="bars">${ags.map(a=>`<div class="r"><span>${esc(a.n)}</span><div class="bar"><i style="width:${load(a)/max*100}%"></i></div><b class="n">${load(a)} open</b></div>`).join('')}</div><p class="note">Change an agent in the table to reassign. Every reassignment is logged.</p></div></div>`};
+
+V.ptp=()=>{const sc=scope();const pr=sc.filter(c=>c.ptp).sort((a,b)=>a.ptp.date<b.ptp.date?-1:1),esc2=sc.filter(c=>c.status==='Escalated'&&active(c)),dis=sc.filter(c=>c.dispute&&active(c));
+ return `<h1>Promises & escalations</h1><p class="sub">Every promise is tracked. A broken promise is flagged automatically with the next action.</p>
+ <div class="grid g2"><div class="card"><h3>Promises to pay</h3><div class="scroll"><table><tr><th>Case</th><th>Due date</th><th class="n">Amount</th><th>Status</th></tr>${pr.map(c=>{const p=ptpState(c);return `<tr><td><button class="btn alt sm" data-a="open" data-v="${c.id}">${c.id}</button> ${esc(nameFor(c))}</td><td>${c.ptp.date}</td><td class="n">${rs(c.ptp.amount)}</td><td><span class="tag ${p==='Broken'?'h':p==='Kept'?'l':'m'}">${p}</span></td></tr>`}).join('')}</table></div></div>
+ <div><div class="card"><h3>Escalated to manager (${esc2.length})</h3>${esc2.map(c=>`<div class="kv"><span>${c.id} · ${esc(nameFor(c))}</span><button class="btn sm" data-a="resolveesc" data-v="${c.id}">Assign visit</button></div>`).join('')||'<p class="note">Nothing escalated.</p>'}</div>
+ <div class="card"><h3>Disputes desk (${dis.length})</h3>${dis.map(c=>`<div class="kv"><span>${c.id} · ${esc(nameFor(c))}</span><button class="btn sm alt" data-a="closedis" data-v="${c.id}">Mark reviewed</button></div>`).join('')||'<p class="note">No open disputes. Disputes pause collection contact until reviewed.</p>'}</div></div></div>`};
+
+V.digital=()=>{const list=scope().filter(c=>active(c)&&channel(c)==='Digital').sort((a,b)=>score(b).s-score(a).s);
+ return `<h1>Digital self-cure</h1><p class="sub">Low-risk cases get SMS, WhatsApp or email reminders with a secure payment link. Quiet hours (8 am–7 pm) and frequency caps (${D.cfg.capDay}/day, ${D.cfg.capWeek}/week) are enforced.</p>
+ <div class="card"><div class="scroll"><table><tr><th>Case</th><th class="n">Score</th><th class="n">Due</th><th>Nudges this week</th><th>Send</th></tr>${list.map(c=>{const wk=c.nudges.filter(n=>Date.now()-n<7*864e5).length;return `<tr><td>${c.id}<br><span class="note">${esc(nameFor(c))} · ${esc(c.city)}</span></td><td class="n"><b style="color:${scol(score(c).s)}">${score(c).s}</b></td><td class="n">${rs(c.due)}</td><td>${wk}/${D.cfg.capWeek}</td><td><div class="row" style="gap:6px">${['SMS','WhatsApp','Email'].map(ch=>`<button class="btn sm alt" data-a="nudge" data-v="${c.id}|${ch}">${ch}</button>`).join('')}<button class="btn sm" data-a="selfpay" data-v="${c.id}">Borrower pays via link</button></div></td></tr>`}).join('')}</table></div></div>`};
+
+V.intake=()=>`<h1>Case intake</h1><p class="sub">Load overdue accounts from the loan book. Exactly one case is created per loan account; duplicates are skipped.</p>
+ <div class="grid g2"><div class="card"><label class="f" for="csv">CSV: loan_no, name, phone, city, pin, product, emi, emis_missed, outstanding</label><textarea class="in" id="csv" style="min-height:180px;font-family:monospace;font-size:13px">LN55501234,Sagar Mane,9876512345,Thane,400604,Personal loan,4500,2,120000
+LN55501235,Farida Ansari,9822011122,Pune,411014,Two-wheeler loan,3100,1,54000
+LN55501236,Tejas Kale,9930044455,Navi Mumbai,400706,Consumer durable,1900,4,26000
+LN55501234,Sagar Mane,9876512345,Thane,400604,Personal loan,4500,2,120000
+${D.cases[0].loan},${D.cases[0].name},${D.cases[0].phone},${D.cases[0].city},${D.cases[0].pin},${D.cases[0].product},${D.cases[0].emi},${D.cases[0].missed},${D.cases[0].outstanding}</textarea>
+ <button class="btn" style="margin-top:10px" data-a="import">Import and score</button></div>
+ <div class="card"><h3>What happens on import</h3><div class="kv"><span>1. Validate</span><b>required fields, pin code</b></div><div class="kv"><span>2. Deduplicate</span><b>by loan number</b></div><div class="kv"><span>3. Score</span><b>risk score with reasons</b></div><div class="kv"><span>4. Route</span><b>field or digital track</b></div><div class="kv"><span>5. Allocate</span><b>pin code, DPD, workload</b></div><div id="impres"></div></div></div>`;
+
+function kpis(list){const paid=list.filter(c=>c.status==='Paid'),tot=list.reduce((s,c)=>s+c.due,0),rec=paid.reduce((s,c)=>s+c.payments.filter(p=>p.state==='Confirmed').reduce((a,p)=>a+p.amt,0),0);
+ const k=D.counters,cost=k.visits*D.cfg.costVisit+k.calls*D.cfg.costCall+k.nudges*D.cfg.costNudge;return{tot,rec,rate:tot?rec/tot*100:0,cpr:paid.length?cost/paid.length:0,paid:paid.length,open:list.filter(active).length}}
+V.dash=()=>{const L=scope(),k=kpis(L),ex=S.user.role==='Executive';const buckets=[['0–30',c=>c.dpd<=30],['31–60',c=>c.dpd>30&&c.dpd<=60],['61–90',c=>c.dpd>60&&c.dpd<=90],['90+',c=>c.dpd>90]].map(b=>{const l=L.filter(active).filter(b[1]);return[b[0],l.length,l.reduce((s,c)=>s+c.due,0)]}),bm=Math.max(1,...buckets.map(b=>b[2]));
+ const ags=AGENTS.filter(a=>L.some(c=>c.agent===a.id)).map(a=>{const m=D.cases.filter(c=>c.agent===a.id),p=m.filter(c=>c.status==='Paid');return{a,n:m.length,p:p.length,amt:p.reduce((s,c)=>s+c.due,0),v:D.audit.filter(x=>x.act==='Visit check-in'&&x.by===a.n).length}});
+ const feed=D.audit.filter(x=>/Visit|Payment|Call|Promise|Note/.test(x.act)).slice(0,10);const fd=L.filter(active),fieldN=fd.filter(c=>channel(c)==='Field').length;
+ return `<h1>${ex?'Collections overview':'Recovery dashboard'}</h1><p class="sub">${S.user.role==='L2 Manager'?'Maharashtra branch':'All regions'} · live from the shared case records${ex?' · borrower details hidden for this role':''}.</p>
+ <div class="grid g4" style="margin-bottom:14px">${[['Overdue in scope',rs(k.tot),k.open+' open cases'],['Recovered (confirmed)',rs(k.rec),k.paid+' cases paid'],['Collection rate',k.rate.toFixed(1)+'%','recovered ÷ due'],['Cost per recovery',rs(k.cpr),'visits, calls, nudges']].map(x=>`<div class="card kpi" style="margin:0"><small>${x[0]}</small><b>${x[1]}</b><br><span>${x[2]}</span></div>`).join('')}</div>
+ <div class="grid g2"><div><div class="card"><h3>Ageing (amount due by days past due)</h3><div class="bars">${buckets.map(b=>`<div class="r"><span>${b[0]} days · ${b[1]}</span><div class="bar"><i style="width:${b[2]/bm*100}%;background:${b[0]==='90+'?'#c2410c':b[0]==='61–90'?'#d97706':'#12665a'}"></i></div><b class="n">${rs(b[2])}</b></div>`).join('')}</div></div>
+ <div class="card"><h3>Agent performance</h3><div class="scroll"><table><tr><th>Agent</th><th class="n">Cases</th><th class="n">Paid</th><th class="n">Collected</th><th class="n">Rate</th></tr>${ags.map(r=>`<tr><td>${esc(r.a.n)}</td><td class="n">${r.n}</td><td class="n">${r.p}</td><td class="n">${rs(r.amt)}</td><td class="n">${r.n?Math.round(r.p/r.n*100):0}%</td></tr>`).join('')}</table></div></div></div>
+ <div><div class="card"><h3>Channel split</h3><div class="kv"><span>Field track (score ≥ ${D.cfg.threshold})</span><b>${fieldN}</b></div><div class="kv"><span>Digital self-cure</span><b>${fd.length-fieldN}</b></div><div class="kv"><span>Classified as default (≥ ${D.cfg.defaultEmis} EMIs)</span><b>${fd.filter(isDefault).length}</b></div><div class="kv"><span>Open promises</span><b>${L.filter(c=>c.ptp&&ptpState(c)==='Open').length}</b></div></div>
+ <div class="card"><h3>Live field activity</h3><div class="feed">${feed.map(x=>`<div><b>${new Date(x.t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</b> · ${esc(x.by)} · ${esc(x.act)} ${x.cid}<br><span class="note">${esc(x.d)}</span></div>`).join('')||'<p class="note">No field activity yet today. Actions taken in the agent app appear here instantly.</p>'}</div></div></div></div>`};
+
+V.sent=()=>{const L=D.cases;const agg=key=>{const m={};L.forEach(c=>{if(!c.notes.length)return;const k=c[key];m[k]=m[k]||{p:0,n:0,z:0,t:0};const s=c.notes[0].sent;m[k].t++;if(s>0)m[k].p++;else if(s<0)m[k].n++;else m[k].z++});return Object.entries(m).sort((a,b)=>b[1].t-a[1].t)};
+ const row=([k,v])=>{const sc=Math.round((v.p-v.n)/v.t*100);return `<tr><td><b>${esc(k)}</b></td><td class="n">${v.t}</td><td style="width:45%"><div class="bar" style="display:flex"><i style="width:${v.p/v.t*100}%;background:#15803d"></i><i style="width:${v.z/v.t*100}%;background:#a3b3af"></i><i style="width:${v.n/v.t*100}%;background:#c2410c"></i></div></td><td class="n"><span class="tag ${sc>15?'l':sc<-15?'h':'g'}">${sc>15?'Positive':sc<-15?'Negative':'Mixed'} ${sc>0?'+':''}${sc}</span></td></tr>`};
+ return `<h1>Repayment sentiment</h1><p class="sub">From borrower notes recorded by agents (typed or spoken, in English, Hindi, Marathi or Gujarati). Green = positive, grey = neutral, red = negative.</p>
+ <div class="grid geq"><div class="card"><h3>By state</h3><div class="scroll"><table><tr><th>State</th><th class="n">Notes</th><th>Mood</th><th class="n">Score</th></tr>${agg('state').map(row).join('')}</table></div></div>
+ <div class="card"><h3>By city</h3><div class="scroll"><table><tr><th>City</th><th class="n">Notes</th><th>Mood</th><th class="n">Score</th></tr>${agg('city').map(row).join('')}</table></div></div></div>
+ ${S.user.role!=='Executive'?`<div class="card"><h3>Individual borrowers (latest note)</h3><div class="scroll"><table><tr><th>Case</th><th>City</th><th>Note</th><th>Sentiment</th></tr>${L.filter(c=>c.notes.length).slice(0,14).map(c=>`<tr><td>${c.id}<br><span class="note">${esc(nameFor(c))}</span></td><td>${esc(c.city)}</td><td>“${esc(c.notes[0].txt)}”</td><td><span class="tag ${c.notes[0].sent>0?'l':c.notes[0].sent<0?'h':'g'}">${c.notes[0].sent>0?'Positive':c.notes[0].sent<0?'Negative':'Neutral'}</span></td></tr>`).join('')}</table></div></div>`:''}`};
+
+V.board=()=>{const rows=AGENTS.map(a=>{const m=D.cases.filter(c=>c.agent===a.id),p=m.filter(c=>c.status==='Paid');return{a,amt:p.reduce((s,c)=>s+c.payments.filter(x=>x.state==='Confirmed').reduce((q,x)=>q+x.amt,0),0),p:p.length,n:m.length}}).sort((x,y)=>y.amt-x.amt||y.p-x.p);const me=S.user.id;
+ return `<h1>Leaderboard</h1><p class="sub">Ranked only by gateway-confirmed recoveries this month. No manual or estimated numbers.</p><div class="card"><table><tr><th>#</th><th>Agent</th><th class="n">Cases paid</th><th class="n">Recovered</th><th style="width:30%">Progress to ₹50,000 target</th></tr>${rows.map((r,i)=>`<tr style="${r.a.id===me?'background:#fff7e8':''}"><td><b>${i+1}</b></td><td>${esc(r.a.n)}${r.a.id===me?' (you)':''}<br><span class="note">${r.a.lvl} · ${r.a.cities.join(', ')}</span></td><td class="n">${r.p}/${r.n}</td><td class="n">${rs(r.amt)}</td><td><div class="bar"><i style="width:${Math.min(100,r.amt/500)}%"></i></div></td></tr>`).join('')}</table></div>`};
+
+function suggestions(){const out=[];const br=D.cases.filter(c=>c.broken>0),brPaid=br.filter(c=>c.status==='Paid').length;
+ if(br.length>=5&&brPaid/br.length<0.25)out.push({k:'broken',d:5,why:`Only ${brPaid} of ${br.length} borrowers with a broken promise have paid. Raise the broken-promise weight.`});
+ const op=D.cases.filter(c=>c.opened),opPaid=op.filter(c=>c.status==='Paid').length;if(op.length>=4)out.push({k:'opened',d:opPaid/op.length>0.3?2:-2,why:`${opPaid} of ${op.length} borrowers who opened the payment link paid. Adjust the link-opened credit.`});
+ const neg=D.cases.filter(c=>c.notes[0]&&c.notes[0].sent<0);if(neg.length>=4)out.push({k:'sent',d:2,why:`${neg.length} borrowers with negative notes; ${neg.filter(c=>c.status==='Paid').length} paid. Give sentiment slightly more weight.`});
+ return out}
+V.learn=()=>{const sg=suggestions();return `<h1>Learning loop</h1><p class="sub">Outcomes feed back into the risk weights. Changes are suggested, explained, and applied only after manager approval.</p>
+ <div class="grid g2"><div class="card"><h3>Suggested weight changes (model v${D.W.ver})</h3>${sg.map((s,i)=>`<div style="padding:10px 0;border-bottom:1px solid #eef2f1"><b>${s.k==='broken'?'Broken promise':s.k==='opened'?'Opened payment link':'Note sentiment'}: ${D.W[s.k]} → ${D.W[s.k]+s.d}</b><br><span class="note">${esc(s.why)}</span><div class="row" style="margin-top:6px"><button class="btn sm" data-a="approve" data-v="${i}">Approve</button><button class="btn sm alt" data-a="reject" data-v="${i}">Reject</button></div></div>`).join('')||'<p class="note">No changes suggested right now.</p>'}</div>
+ <div class="card"><h3>Current weights</h3>${Object.entries({dpd90:'90+ DPD',dpd60:'61–90 DPD',dpd30:'31–60 DPD',missed:'Per missed EMI',big:'Outstanding > ₹2L',broken:'Per broken promise',unreach:'Unreachable',opened:'Opened link (credit)',sent:'Note sentiment'}).map(([k,l])=>`<div class="kv"><span>${l}</span><b>${D.W[k]}</b></div>`).join('')}<p class="note">Version history is kept in the audit log.</p></div></div>`};
+
+V.rules=()=>`<h1>Rules & settings</h1><p class="sub">Configurable rules. Every change is logged.</p><div class="card" style="max-width:640px">${[['threshold','Field routing threshold (score)',0,100],['defaultEmis','Default classification: missed EMIs',1,12],['quietStart','Contact window starts (hour)',0,23],['quietEnd','Contact window ends (hour)',1,24],['capDay','Nudges per case per day',0,5],['capWeek','Nudges per case per week',0,14]].map(r=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid #eef2f1"><label for="cfg_${r[0]}">${r[1]}</label><input class="in" style="width:110px" type="number" id="cfg_${r[0]}" data-cfg="${r[0]}" min="${r[2]}" max="${r[3]}" value="${D.cfg[r[0]]}"></div>`).join('')}<button class="btn" style="margin-top:12px" data-a="savecfg">Save rules</button></div>`;
+
+V.audit=()=>`<h1>Audit log</h1><p class="sub">Every action, by every role, with time. Append-only in production.</p><div class="row" style="margin-bottom:10px"><button class="btn sm alt" data-a="csvdl">Download CSV</button><span class="note">${D.audit.length} entries</span></div><div class="card"><div class="scroll"><table><tr><th>Time</th><th>Who</th><th>Action</th><th>Case</th><th>Detail</th></tr>${D.audit.slice(0,120).map(x=>`<tr><td style="white-space:nowrap">${new Date(x.t).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td>${esc(x.by)}<br><span class="note">${esc(x.role)}</span></td><td>${esc(x.act)}</td><td>${x.cid}</td><td>${esc(x.d)}</td></tr>`).join('')||'<tr><td colspan="5" class="note">No actions yet.</td></tr>'}</table></div></div>`;
+
+function render(){sweep();header();if(!S.user){$('app').innerHTML=V.login();return}if(!S.view)S.view=TABS[S.user.role][0][0];$('app').innerHTML=V[S.view]();}
+
+// ---------- sheets ----------
+function sheet(h){$('sbox').innerHTML=h;$('sheet').classList.add('show')}
+function close(){$('sheet').classList.remove('show')}
+const cur=()=>D.cases.find(x=>x.id===S.cid);
+function commit(fn,label){if(S.offline&&S.user.role==='Agent'){D.outbox.push({cid:S.cid,label,at:Date.now(),fn:fn.name||label});S.pending=S.pending||[];S.pending.push({cid:S.cid,fn});toast('Saved offline: '+label+'. Will sync when online.');save();render();return}fn();save();render()}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==='login'){S.user=USERS.find(u=>u.id===v);store.set('riq_user',S.user);S.view=null;log('Signed in',null,S.user.role);save();render()}
+ else if(a==='logout'){S.user=null;store.set('riq_user',null);render()}
+ else if(a==='tab'){S.view=v;render();window.scrollTo(0,0)}
+ else if(a==='open'){S.cid=v;S.view='case';render();window.scrollTo(0,0)}
+ else if(a==='filter'){S.filter=v;render()}
+ else if(a==='offline'){S.offline=!S.offline;if(!S.offline&&S.pending&&S.pending.length){let ok=0,skip=0;S.pending.forEach(p=>{const c=D.cases.find(x=>x.id===p.cid);if(c&&c.status==='Paid'){skip++;return}S.cid=p.cid;p.fn();ok++});S.pending=[];D.outbox=[];save();toast(`Synced ${ok} action${ok===1?'':'s'}${skip?`, skipped ${skip} (case already closed)`:''}.`)}render()}
+ else if(a==='call'){sheet(`<h2>Log call</h2><p class="note">Calls are recorded with prior notice to the borrower.</p><div class="grid">${['Connected · promised to pay','Connected · refused','No answer','Wrong number'].map(o=>`<button class="btn alt" data-a="callres" data-v="${o}">${o}</button>`).join('')}</div><button class="btn sm alt" style="margin-top:10px" data-a="close">Cancel</button>`)}
+ else if(a==='callres'){close();const c=cur();commit(function(){const x=D.cases.find(y=>y.id===S.cid);x.reach=!/No answer|Wrong/.test(v);D.counters.calls++;log('Call logged',x,v)},'call');toast('Call logged: '+v)}
+ else if(a==='visit'){const c=cur(),C=CITIES.find(x=>x.c===c.city);const stamp=(lat,lon,src)=>commit(function(){const x=D.cases.find(y=>y.id===S.cid);D.counters.visits++;log('Visit check-in',x,`${lat.toFixed(5)}, ${lon.toFixed(5)} (${src}) at ${new Date().toLocaleTimeString('en-IN')}`)},'visit');
+  const fb=()=>{stamp(C.ll[0]+(Math.random()-.5)*.02,C.ll[1]+(Math.random()-.5)*.02,'demo location');toast('Visit stamped with time and location')};
+  try{if(navigator.geolocation){let done=false;const t=setTimeout(()=>{if(!done){done=true;fb()}},4000);navigator.geolocation.getCurrentPosition(p=>{if(done)return;done=true;clearTimeout(t);stamp(p.coords.latitude,p.coords.longitude,'device GPS');toast('Visit stamped with device GPS')},()=>{if(done)return;done=true;clearTimeout(t);fb()},{timeout:3500})}else fb()}catch(x){fb()}}
+ else if(a==='note'){sheet(`<h2>Borrower note</h2><p class="note">Record what the borrower said, in their words. Type or tap the mic and speak.</p><div class="row" style="margin:8px 0"><select class="in" id="nlang" style="width:auto">${[['en-IN','English'],['hi-IN','हिंदी'],['mr-IN','मराठी'],['gu-IN','ગુજરાતી'],['ta-IN','தமிழ்'],['te-IN','తెలుగు'],['kn-IN','ಕನ್ನಡ'],['bn-IN','বাংলা']].map(l=>`<option value="${l[0]}"${S.lang===l[0]?' selected':''}>${l[1]}</option>`).join('')}</select><button class="mic" data-a="mic" aria-label="Speak">Mic</button><span class="note" id="micst">${SR?'Speech-to-text ready':'Speech-to-text needs Chrome; typing works everywhere'}</span></div>
+  <textarea class="in" id="ntxt" placeholder="e.g. Salary late this month, will pay ₹4,000 on the 10th"></textarea><div class="row" style="margin-top:10px"><button class="btn" data-a="savenote">Save note</button><button class="btn alt" data-a="close">Cancel</button></div>`)}
+ else if(a==='mic'){if(!SR){$('micst').textContent='Speech-to-text not supported in this browser. Please type.';return}if(rec){rec.stop();return}rec=new SR();rec.lang=$('nlang').value;S.lang=rec.lang;rec.interimResults=true;rec.continuous=false;b.classList.add('rec');$('micst').textContent='Listening…';
+  rec.onresult=ev=>{let t='';for(const r of ev.results)t+=r[0].transcript;$('ntxt').value=t};rec.onend=()=>{b.classList.remove('rec');$('micst').textContent='Done. Edit if needed.';rec=null};rec.onerror=ev=>{$('micst').textContent='Mic error: '+ev.error+'. You can type instead.'};try{rec.start()}catch(x){rec=null}}
+ else if(a==='savenote'){const t=$('ntxt').value.trim();if(t.length<3)return;const lang=$('nlang').value;close();commit(function(){const x=D.cases.find(y=>y.id===S.cid);const s=sentOf(t);x.notes.unshift({t:Date.now(),by:S.user.n,lang,txt:t,sent:s});log('Note recorded',x,`(${lang}, ${s>0?'positive':s<0?'negative':'neutral'}) ${t.slice(0,60)}`)},'note');toast('Note saved with time stamp')}
+ else if(a==='ptp'){const c=cur();sheet(`<h2>Promise to pay</h2><label class="f" for="pd">Date</label><input class="in" type="date" id="pd" min="${ymd(new Date())}" value="${addDays(7)}"><label class="f" for="pa" style="margin-top:8px">Amount</label><input class="in" type="number" id="pa" value="${c.due}"><div class="row" style="margin-top:12px"><button class="btn" data-a="saveptp">Save promise</button><button class="btn alt" data-a="close">Cancel</button></div>`)}
+ else if(a==='saveptp'){const d=$('pd').value,am=+$('pa').value;if(!d||!(am>0))return;close();commit(function(){const x=D.cases.find(y=>y.id===S.cid);x.ptp={date:d,amount:am,status:'Open'};x.status='PTP';log('Promise to pay',x,rs(am)+' by '+d)},'promise');toast('Promise recorded. It will auto-flag if broken.')}
+ else if(a==='collect'){const c=cur();sheet(`<h2>Collect payment</h2><label class="f" for="ca">Amount</label><input class="in" type="number" id="ca" value="${c.due}"><label class="f" style="margin-top:8px">Mode</label><div class="seg" id="cm">${['UPI (field)','Card (field)','Send payment link'].map((m,i)=>`<button data-a="cmode" data-v="${m}" class="${i===0?'on':''}">${m}</button>`).join('')}</div><p class="note">The case is marked paid only after the payment gateway confirms. Cash is not accepted in this prototype.</p><div class="row"><button class="btn warn" data-a="savepay">Start payment</button><button class="btn alt" data-a="close">Cancel</button></div>`)}
+ else if(a==='cmode'){document.querySelectorAll('#cm button').forEach(x=>x.classList.toggle('on',x===b))}
+ else if(a==='savepay'){const am=+$('ca').value,m=(document.querySelector('#cm .on')||{}).dataset.v;if(!(am>0))return;close();commit(function(){const x=D.cases.find(y=>y.id===S.cid);const id='PAY'+(7100+D.audit.length);x.payments.unshift({id,amt:am,mode:m,state:'Pending',t:Date.now(),ref:'idem_'+id.toLowerCase()});log('Payment initiated',x,`${id} ${rs(am)} via ${m}; awaiting gateway`)},'payment');toast('Payment started. Waiting for gateway confirmation.')}
+ else if(a==='gw'){const c=cur(),p=c.payments.find(x=>x.state==='Pending')||c.payments.find(x=>x.state==='Confirmed');
+  if(v==='dup'){if(p&&p.state==='Confirmed'){log('Duplicate gateway callback ignored',c,p.ref);toast('Duplicate callback ignored: no double posting')}else{toast('First callback not received yet: send success first')}save();render();return}
+  if(!p||p.state!=='Pending')return;if(v==='ok'){p.state='Confirmed';p.pg='pg_'+Math.floor(Math.random()*1e6);const paidAll=c.payments.filter(x=>x.state==='Confirmed').reduce((s,x)=>s+x.amt,0)>=c.due;if(paidAll){c.status='Paid';if(c.ptp&&c.ptp.status==='Open')c.ptp.status='Kept'}log('Payment confirmed by gateway',c,`${p.id} ${rs(p.amt)} · receipt sent to borrower`);toast('Gateway confirmed. Digital receipt sent to borrower.')}
+  else{p.state='Failed';log('Payment failed at gateway',c,p.id);toast('Payment failed. Case stays open.')}save();render()}
+ else if(a==='dispute'){const c=cur();if(c.dispute)return;commit(function(){const x=D.cases.find(y=>y.id===S.cid);x.dispute=true;log('Dispute raised',x,'Routed to disputes desk; contact paused')},'dispute');toast('Dispute routed to the disputes desk')}
+ else if(a==='autoalloc'){const n=allocate(false);save();render();toast(n?`Allocated ${n} case${n>1?'s':''}`:'All field cases are already allocated')}
+ else if(a==='resolveesc'){const c=D.cases.find(x=>x.id===v);c.status='Open';if(!c.agent)allocate(false);log('Escalation actioned',c,'Field visit assigned to '+((AGENTS.find(x=>x.id===c.agent)||{}).n||'agent'));save();render()}
+ else if(a==='closedis'){const c=D.cases.find(x=>x.id===v);c.dispute=false;log('Dispute reviewed',c,'Closed by '+S.user.n);save();render()}
+ else if(a==='nudge'){const[id,ch]=v.split('|'),c=D.cases.find(x=>x.id===id);const day=c.nudges.filter(n=>Date.now()-n<864e5).length,wk=c.nudges.filter(n=>Date.now()-n<7*864e5).length;
+  if(!contactOK()){log('Nudge blocked',c,ch+': quiet hours');save();toast('Blocked: outside 8 am–7 pm quiet hours');render();return}
+  if(day>=D.cfg.capDay||wk>=D.cfg.capWeek){log('Nudge blocked',c,ch+': frequency cap');save();toast('Blocked: frequency cap reached');render();return}
+  c.nudges.push(Date.now());D.counters.nudges++;log('Nudge sent',c,`${ch} with secure link pay.recoveriq.in/p/${c.id.slice(-4)}${Math.random().toString(36).slice(2,6)}`);save();
+  sheet(`<h2>${ch} sent</h2><div class="card" style="background:#f6faf9"><b>RecoverIQ · Your Lender</b><br>Dear ${esc(c.name.split(' ')[0])}, your EMI of ${rs(c.emi)} for loan ${maskLoan(c.loan)} is overdue. Pay securely: pay.recoveriq.in/p/••••. Need help? Call our grievance officer: 1800-000-000.</div><p class="note">Sent within quiet hours, under the frequency cap, with the grievance officer contact as RBI requires.</p><button class="btn" data-a="close">Done</button>`);render()}
+ else if(a==='selfpay'){const c=D.cases.find(x=>x.id===v);c.opened=true;const id='PAY'+(7200+D.audit.length);c.payments.unshift({id,amt:c.due,mode:'UPI link (self-cure)',state:'Pending',t:Date.now(),ref:'idem_'+id.toLowerCase()});log('Borrower opened link and paid',c,id+' awaiting gateway');save();S.cid=c.id;S.view='case';render();toast('Borrower paid via link. Confirm on the gateway panel.')}
+ else if(a==='import'){const lines=$('csv').value.trim().split(/\n+/);let made=0,dup=0,bad=0;const seen=new Set(D.cases.map(c=>c.loan));
+  lines.forEach(l=>{const f=l.split(',').map(x=>x.trim());if(f.length<9||!/^\d{6}$/.test(f[4])){bad++;return}if(seen.has(f[0])){dup++;return}seen.add(f[0]);const C=CITIES.find(x=>x.c.toLowerCase()===f[3].toLowerCase())||CITIES[0];const emi=+f[6],missed=+f[7];
+   const c={id:'CASE-'+(1001+D.cases.length),loan:f[0],name:f[1],phone:f[2],city:C.c,state:C.s,pin:f[4],product:f[5],emi,missed,dpd:missed*30-5,due:emi*missed,outstanding:+f[8],broken:0,reach:true,opened:false,notes:[],history:[],ptp:null,status:'Open',agent:null,channel:null,dispute:false,nudges:[],payments:[]};
+   D.cases.push(c);log('Case created',c,'Imported from loan book; score '+score(c).s+', route '+channel(c));made++});const n=allocate(false);save();render();
+  $('impres').innerHTML=`<div class="card" style="margin-top:12px;background:#f6faf9"><b>${made} case${made===1?'':'s'} created · ${dup} duplicate${dup===1?'':'s'} skipped${bad?` · ${bad} invalid row${bad===1?'':'s'}`:''}</b><br><span class="note">${n} allocated to field agents; the rest are on the digital track.</span></div>`}
+ else if(a==='approve'||a==='reject'){const s=suggestions()[+v];if(!s)return;if(a==='approve'){const old=D.W[s.k];D.W[s.k]=Math.max(0,old+s.d);D.W.ver++;log('Model weight approved',null,`${s.k}: ${old} → ${D.W[s.k]} (v${D.W.ver})`);toast('Approved. All cases rescored.')}else{log('Model suggestion rejected',null,s.k);toast('Rejected and logged')}save();render()}
+ else if(a==='savecfg'){document.querySelectorAll('[data-cfg]').forEach(i=>{const k=i.dataset.cfg,val=+i.value;if(!isNaN(val)&&val!==D.cfg[k]){log('Rule changed',null,`${k}: ${D.cfg[k]} → ${val}`);D.cfg[k]=val}});save();render();toast('Rules saved and logged')}
+ else if(a==='csvdl'){const rows=[['time','who','role','action','case','detail'],...D.audit.map(x=>[new Date(x.t).toISOString(),x.by,x.role,x.act,x.cid,x.d])].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');try{const u=URL.createObjectURL(new Blob([rows],{type:'text/csv'}));const l=document.createElement('a');l.href=u;l.download='recoveriq-audit.csv';l.click();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(x){toast('Download blocked here')}}
+ else if(a==='close')close();
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='clock'){S.clock=t.value;render()}
+ else if(t.dataset.re){const c=D.cases.find(x=>x.id===t.dataset.re),old=c.agent;c.agent=t.value||null;log('Reassigned',c,`${(AGENTS.find(a=>a.id===old)||{}).n||'Unassigned'} → ${(AGENTS.find(a=>a.id===c.agent)||{}).n||'Unassigned'}`);save();render()}});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
+window.addEventListener('online',()=>{});
+render();
+}
+</script>
+</body>
+</html>
